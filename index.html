@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JUAN-dle</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; background: #121213; color: white; }
+        .grid { display: grid; grid-template-rows: repeat(6, 60px); gap: 5px; margin-top: 20px; }
+        .row { display: grid; grid-template-columns: repeat(4, 60px); gap: 5px; }
+        .tile { border: 2px solid #3a3a3c; display: flex; justify-content: center; align-items: center; font-size: 2rem; font-weight: bold; text-transform: uppercase; }
+        .correct { background: #538d4e; border: none; }
+        .present { background: #b59f3b; border: none; }
+        .absent { background: #3a3a3c; border: none; }
+    </style>
+</head>
+<body>
+    <h1>JUAN-dle</h1>
+    <div id="game-grid" class="grid"></div>
+
+    <script>
+        const target = "JUAN";
+        let currentGuess = "";
+        let guesses = [];
+        const maxGuesses = 6;
+
+        function initBoard() {
+            const grid = document.getElementById('game-grid');
+            for (let i = 0; i < maxGuesses; i++) {
+                const row = document.createElement('div');
+                row.className = 'row';
+                for (let j = 0; j < 4; j++) {
+                    const tile = document.createElement('div');
+                    tile.className = 'tile';
+                    tile.id = `tile-${i}-${j}`;
+                    row.appendChild(tile);
+                }
+                grid.appendChild(row);
+            }
+        }
+
+        function updateBoard() {
+            let row = guesses.length;
+            for (let i = 0; i < 4; i++) {
+                const tile = document.getElementById(`tile-${row}-${i}`);
+                tile.textContent = currentGuess[i] || "";
+            }
+        }
+
+        function submitGuess() {
+            if (currentGuess.length !== 4) return;
+            
+            const row = guesses.length;
+            for (let i = 0; i < 4; i++) {
+                const tile = document.getElementById(`tile-${row}-${i}`);
+                const letter = currentGuess[i];
+                
+                if (letter === target[i]) {
+                    tile.classList.add('correct');
+                } else if (target.includes(letter)) {
+                    tile.classList.add('present');
+                } else {
+                    tile.classList.add('absent');
+                }
+            }
+
+            if (currentGuess === target) {
+                setTimeout(() => alert("You found Juan!"), 100);
+            } else if (guesses.length === 5) {
+                setTimeout(() => alert("Game Over. The word was JUAN"), 100);
+            }
+
+            guesses.push(currentGuess);
+            currentGuess = "";
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') submitGuess();
+            if (e.key === 'Backspace') currentGuess = currentGuess.slice(0, -1);
+            if (e.key.match(/^[a-z]$/i) && currentGuess.length < 4) {
+                currentGuess += e.key.toUpperCase();
+            }
+            updateBoard();
+        });
+
+        initBoard();
+    </script>
+</body>
+</html>
